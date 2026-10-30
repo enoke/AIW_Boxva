@@ -1,0 +1,22 @@
+{
+  "symbol": "TXF",
+  "signal_tf": "week",
+  "retest_tf": "day",
+  "post_retest_lookahead_periods": 1,
+  "allow_prev_retest_entry": false,
+  "prev_retest_lookback_weeks": 0,
+  "retest_tol": 0.01,
+  "exit_mode": "box",
+  "box_tf": "day",
+  "enforce_box_state_match": true,
+  "tp_pct": 0,
+  "boxes_csv": "",
+  "exit_ma_days": 20,
+  "sl_tf": "week",
+  "stop_loss_mode": "recent_va",
+  "multi_level_breakouts": false,
+  "use_levels_df_for_signals": true,
+  "max_gap_weeks": 8,
+  "box_h": 9.5,
+  "box_size_mode": "percent"
+}

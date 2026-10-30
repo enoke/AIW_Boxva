@@ -1,0 +1,22 @@
+﻿{
+  "symbol": "NIP",
+  "entry_modes": [
+    "monthly_breakout_daily_dva_retest",
+    "daily_dva_test_monthly_va",
+    "monthly_breakout_no_retest"
+  ],
+  "entry_mode": "monthly_breakout_daily_dva_retest",
+  "exit_mode": "box",
+  "box_tf": "day",
+  "stop_loss_mode": "entry_dva_close",
+  "sl_tf": "day",
+  "post_retest_lookahead_periods": 1,
+  "retest_tol": 0,
+  "enforce_box_state_match": true,
+  "boxes_csv": "",
+  "box_h": 7.0,
+  "box_size_mode": "percent",
+  "enabled": true
+}
+
+

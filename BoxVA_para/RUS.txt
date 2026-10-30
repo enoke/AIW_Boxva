@@ -1,0 +1,37 @@
+{
+  "box_entry_rules": {
+    "up": {
+      "enable_entry": true,
+      "require_retest": true
+    },
+    "down": {
+      "enable_entry": true,
+      "require_retest": true
+    },
+    "reverse_up": {
+      "enable_entry": true,
+      "require_retest": true
+    },
+    "reverse_down": {
+      "enable_entry": true,
+      "require_retest": true
+    }
+  },
+  "retest_tolerance": 0.2,
+  "TP_method": "level",
+  "tp_next_box_requires_same_trend": true,
+  "tp_tolerance": 0,
+  "box_break_rule": "trend_direction_only",
+  "allow_sameweek_va": true,
+  "allow_prev_retest_entry": false,
+  "prev_retest_lookback_weeks": 1,
+  "max_pending_weeks": 10,
+  "stop_loss_mode": "recent_va",
+  "sl_tf": "week",
+  "allow_stop_and_reverse_sameweek": true,
+  "use_ma5_exit_reentry": false,
+  "ma_days": 5,
+  "out_trades_path": "trades_out.csv",
+  "box_h": 9.5,
+  "box_size_mode": "percent"
+}

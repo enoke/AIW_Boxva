@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Main Chart Tab Architecture</title>
+  <style>
+    :root {
+      --ink: #172027;
+      --muted: #5c6971;
+      --line: #c9d3d8;
+      --paper: #ffffff;
+      --page: #edf2f3;
+      --header: #18383d;
+      --teal: #087f75;
+      --teal-soft: #dff3f0;
+      --blue: #2563a9;
+      --blue-soft: #e5effa;
+      --amber: #a65d00;
+      --amber-soft: #fff0d5;
+      --red: #b73535;
+      --red-soft: #fae7e7;
+      --green: #287a42;
+      --green-soft: #e3f3e8;
+      --violet: #7250a5;
+      --violet-soft: #eee8f7;
+      --shadow: 0 8px 24px rgba(23, 32, 39, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      letter-spacing: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--page);
+      font-family: "Microsoft JhengHei", "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+      outline: 3px solid rgba(37, 99, 169, 0.35);
+      outline-offset: 2px;
+    }
+
+    .app-header {
+      padding: 26px clamp(18px, 4vw, 62px) 22px;
+      color: white;
+      background: var(--header);
+      border-bottom: 5px solid var(--teal);
+    }
+
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .app-header h1 {
+      margin: 0 0 5px;
+      font-size: clamp(26px, 4vw, 40px);
+      line-height: 1.2;
+    }
+
+    .app-header p {
+      margin: 0;
+      color: #dce9ea;
+    }
+
+    .app-header a {
+      display: inline-block;
+      margin-top: 10px;
+      color: #b8eeea;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      width: 100%;
+      max-width: 1500px;
+      min-height: calc(100vh - 144px);
+      margin: 0 auto;
+    }
+
+    .side-nav {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      height: 100vh;
+      padding: 24px 13px;
+      overflow-y: auto;
+      background: #e3ebed;
+      border-right: 1px solid var(--line);
+    }
+
+    .side-nav strong {
+      display: block;
+      padding: 0 10px 12px;
+      color: #294148;
+      font-size: 13px;
+      text-transform: uppercase;
+    }
+
+    .tab-button {
+      width: 100%;
+      padding: 10px 12px;
+      color: #27383e;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-left: 4px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-button:hover {
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-button[aria-selected="true"] {
+      color: #075e57;
+      font-weight: 700;
+      background: white;
+      border-left-color: var(--teal);
+    }
+
+    main {
+      min-width: 0;
+      overflow: hidden;
+      padding: 26px clamp(16px, 3vw, 42px) 60px;
+      background: var(--paper);
+    }
+
+    .panel {
+      display: none;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel-header {
+      margin-bottom: 20px;
+      padding-bottom: 13px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h2 {
+      margin: 0 0 6px;
+      font-size: clamp(23px, 3vw, 32px);
+    }
+
+    .panel-header p {
+      max-width: 920px;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .verdict {
+      margin: 18px 0 24px;
+      padding: 17px 20px;
+      background: var(--amber-soft);
+      border-left: 5px solid var(--amber);
+    }
+
+    .verdict strong {
+      color: #744200;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .overview-band {
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--blue);
+      border-radius: 6px;
+    }
+
+    .overview-band:nth-child(2) {
+      border-top-color: var(--green);
+    }
+
+    .overview-band:nth-child(3) {
+      border-top-color: var(--red);
+    }
+
+    .overview-band h3 {
+      margin: 0 0 8px;
+    }
+
+    .overview-band ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .section-title {
+      margin: 32px 0 12px;
+      font-size: 21px;
+    }
+
+    .diagram-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: 12px 0 8px;
+    }
+
+    .icon-button,
+    .command-button {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 11px;
+      color: var(--ink);
+      background: white;
+      border: 1px solid #aebbc1;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .icon-button:hover,
+    .command-button:hover {
+      color: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .zoom-readout {
+      min-width: 54px;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diagram-viewport {
+      min-height: 440px;
+      overflow: auto;
+      background-color: #f8fafb;
+      background-image:
+        linear-gradient(#e8edef 1px, transparent 1px),
+        linear-gradient(90deg, #e8edef 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    .diagram-content {
+      width: max-content;
+      min-width: 100%;
+      padding: 30px;
+      transform: scale(1);
+      transform-origin: top left;
+      transition: transform 120ms ease;
+    }
+
+    .mind-layout {
+      display: grid;
+      grid-template-columns: 180px minmax(970px, 1fr);
+      gap: 30px;
+      align-items: start;
+    }
+
+    .root-node {
+      position: sticky;
+      left: 18px;
+      padding: 20px 14px;
+      color: white;
+      text-align: center;
+      background: var(--teal);
+      border: 2px solid var(--teal);
+      border-radius: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    details.feature-node {
+      min-width: 0;
+      overflow: hidden;
+      background: white;
+      border: 2px solid #9aabb1;
+      border-radius: 6px;
+    }
+
+    details.feature-node[open] {
+      border-color: var(--blue);
+    }
+
+    details.feature-node summary {
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style-position: inside;
+      background: var(--blue-soft);
+    }
+
+    details.feature-node ul {
+      margin: 0;
+      padding: 11px 18px 14px 34px;
+      color: #394951;
+    }
+
+    details.feature-node li {
+      margin: 4px 0;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 1120px;
+      margin-bottom: 22px;
+    }
+
+    .flow-node {
+      width: 170px;
+      min-height: 76px;
+      padding: 12px;
+      text-align: center;
+      background: white;
+      border: 2px solid var(--blue);
+      border-radius: 6px;
+    }
+
+    .flow-node.ui {
+      background: var(--blue-soft);
+    }
+
+    .flow-node.data {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+
+    .flow-node.async {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+    }
+
+    .flow-node.render {
+      background: var(--violet-soft);
+      border-color: var(--violet);
+    }
+
+    .flow-node.risk {
+      background: var(--red-soft);
+      border-color: var(--red);
+    }
+
+    .arrow {
+      color: #687980;
+      font-size: 23px;
+      font-weight: 700;
+    }
+
+    .branch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 190px);
+      gap: 14px;
+      justify-content: center;
+      min-width: 870px;
+      margin: 28px auto 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      background: white;
+    }
+
+    th,
+    td {
+      padding: 11px 13px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid #e0e6e9;
+    }
+
+    th {
+      color: #27434a;
+      background: #edf3f4;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .severity {
+      display: inline-block;
+      min-width: 58px;
+      padding: 2px 8px;
+      color: white;
+      text-align: center;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .severity.high {
+      background: var(--red);
+    }
+
+    .severity.medium {
+      background: var(--amber);
+    }
+
+    .severity.low {
+      background: var(--blue);
+    }
+
+    .assessment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 17px;
+      margin-bottom: 24px;
+    }
+
+    .assessment-band {
+      padding: 17px 19px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--green);
+      border-radius: 6px;
+    }
+
+    .assessment-band.risk {
+      border-left-color: var(--red);
+    }
+
+    .assessment-band h3 {
+      margin-top: 0;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(290px, 1fr));
+      gap: 15px;
+      min-width: 970px;
+    }
+
+    .target-node {
+      padding: 15px;
+      background: white;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--blue);
+      border-radius: 6px;
+    }
+
+    .target-node.service {
+      border-top-color: var(--green);
+    }
+
+    .target-node.shared {
+      border-top-color: var(--amber);
+    }
+
+    .target-node h3 {
+      margin: 0 0 8px;
+    }
+
+    .target-node ul {
+      margin-bottom: 0;
+      padding-left: 20px;
+    }
+
+    .roadmap {
+      counter-reset: phase;
+      margin-top: 20px;
+      border-left: 3px solid var(--teal);
+    }
+
+    .phase {
+      position: relative;
+      margin: 0 0 18px 22px;
+      padding: 0 0 18px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .phase::before {
+      counter-increment: phase;
+      content: counter(phase);
+      position: absolute;
+      top: 0;
+      left: -35px;
+      width: 28px;
+      height: 28px;
+      color: white;
+      text-align: center;
+      line-height: 28px;
+      background: var(--teal);
+      border-radius: 50%;
+    }
+
+    .phase h3 {
+      margin: 0 0 6px;
+    }
+
+    .phase p {
+      margin-top: 0;
+    }
+
+    .gate {
+      padding: 9px 12px;
+      color: #1f5731;
+      background: var(--green-soft);
+      border-left: 4px solid var(--green);
+    }
+
+    .source-links {
+      columns: 2;
+      gap: 24px;
+      padding-left: 20px;
+    }
+
+    .source-links li {
+      margin: 7px 0;
+      break-inside: avoid;
+    }
+
+    .source-links a {
+      color: var(--blue);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        display: block;
+      }
+
+      .side-nav {
+        position: sticky;
+        z-index: 10;
+        top: 0;
+        display: flex;
+        width: 100%;
+        height: auto;
+        padding: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .side-nav strong {
+        display: none;
+      }
+
+      .tab-button {
+        flex: 0 0 auto;
+        width: auto;
+        white-space: nowrap;
+        border-bottom: 3px solid transparent;
+        border-left: 0;
+      }
+
+      .tab-button[aria-selected="true"] {
+        border-bottom-color: var(--teal);
+        border-left: 0;
+      }
+
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .assessment-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .source-links {
+        columns: 1;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .app-header {
+        padding: 20px 16px 17px;
+      }
+
+      main {
+        padding: 20px 15px 48px;
+      }
+
+      .diagram-content {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <h1>Main Chart Tab Architecture</h1>
+      <p>UI、CSV／BOX 資料、策略 overlay、Matplotlib rendering 與互動狀態。</p>
+      <a href="kline_gui_function_reference.html">Function Reference</a><a href="kline_gui_architecture.html">返回完整 KlineGui 架構</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" aria-label="Chart architecture views">
+      <strong>Chart Views</strong>
+      <button class="tab-button" data-panel="overview" aria-selected="true">總覽</button>
+      <button class="tab-button" data-panel="mind-map" aria-selected="false">現況心智圖</button>
+      <button class="tab-button" data-panel="data-flow" aria-selected="false">資料與背景流程</button>
+      <button class="tab-button" data-panel="render-flow" aria-selected="false">繪圖與互動</button>
+      <button class="tab-button" data-panel="assessment" aria-selected="false">合理性評估</button>
+      <button class="tab-button" data-panel="target" aria-selected="false">建議拆分</button>
+      <button class="tab-button" data-panel="roadmap" aria-selected="false">遷移順序</button>
+    </nav>
+
+    <main>
+      <section id="overview" class="panel active">
+        <div class="panel-header">
+          <h2>Chart Architecture Verdict</h2>
+          <p>資料與策略計算的模組邊界已存在，但 UI、狀態、背景工作、繪圖和互動仍集中在 `KlineGui`。</p>
+        </div>
+
+        <div class="verdict">
+          <strong>結論：</strong>
+          Chart 流程可以理解，也具備 cache 與過期結果保護；但 ownership 不合理，應漸進拆成 View、Controller、State、Service 和 Renderer。
+        </div>
+
+        <div class="overview-grid">
+          <div class="overview-band">
+            <h3>Input</h3>
+            <ul>
+              <li>Product / Period / dates</li>
+              <li>BOX parameters</li>
+              <li>View toggles</li>
+              <li>Strategy and parameters</li>
+            </ul>
+          </div>
+          <div class="overview-band">
+            <h3>Processing</h3>
+            <ul>
+              <li>CSV normalize and filter</li>
+              <li>Weekly DK companion data</li>
+              <li>BOX construction</li>
+              <li>Strategy cache and executor</li>
+            </ul>
+          </div>
+          <div class="overview-band">
+            <h3>Output / Risk</h3>
+            <ul>
+              <li>Price, daily and volume axes</li>
+              <li>Overlay and trade markers</li>
+              <li>Hover, zoom and slider</li>
+              <li>All state owned by `KlineGui`</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 class="section-title">Important Finding</h3>
+        <div class="verdict">
+          `_build_widgets()` calls the notebook builder and immediately returns. The old Chart UI below that return is unreachable; the active implementation is `_build_chart_tab()` at line 2,657.
+        </div>
+
+        <h3 class="section-title">Source Anchors</h3>
+        <ul class="source-links">
+          <li><a href="../kline_gui.py#L2475">`_build_widgets()` legacy branch</a></li>
+          <li><a href="../kline_gui.py#L2657">`_build_chart_tab()`</a></li>
+          <li><a href="../kline_gui.py#L24419">`update_chart()` / `_load_boxes()`</a></li>
+          <li><a href="../kline_gui.py#L29750">`schedule_strategy_load()` / `poll_strategy_load()`</a></li>
+          <li><a href="../kline_gui.py#L30196">`redraw()` / `_draw_candles()` / `_draw_mas()`</a></li>
+          <li><a href="../kline_gui.py#L30360">`_draw_volume()` / `_draw_daily_panel()`</a></li>
+          <li><a href="../kline_gui.py#L30693">`_set_x_limits()` / `on_view_slider()`</a></li>
+          <li><a href="../kline_gui.py#L30912">`on_mouse_move()`</a></li>
+          <li><a href="../kline_gui.py#L31151">`on_scroll()` / `reset_view()`</a></li>
+        </ul>
+      </section>
+
+      <section id="mind-map" class="panel">
+        <div class="panel-header">
+          <h2>Current Chart Mind Map</h2>
+          <p>展開節點查看 Chart 的控制、state、背景工作與輸出。</p>
+        </div>
+        <div class="diagram-toolbar" data-controls="mind-diagram">
+          <button class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icon-button zoom-reset" title="Reset zoom" aria-label="Reset zoom">↻</button>
+          <button class="command-button expand-all">全部展開</button>
+          <button class="command-button collapse-all">全部收合</button>
+        </div>
+        <div class="diagram-viewport">
+          <div id="mind-diagram" class="diagram-content">
+            <div class="mind-layout">
+              <div class="root-node"><strong>Main Chart</strong><br>top-level tab</div>
+              <div class="feature-grid">
+                <details class="feature-node" open>
+                  <summary>Market</summary>
+                  <ul><li>Product</li><li>Period: DK/WK/MK/H4K/H1K</li><li>Start / End</li><li>Anchor / Box H</li><li>Mode / Initial</li></ul>
+                </details>
+                <details class="feature-node" open>
+                  <summary>View</summary>
+                  <ul><li>Show BOX</li><li>Box ID</li><li>Show MA</li><li>Show Volume</li><li>Hover Price</li></ul>
+                </details>
+                <details class="feature-node" open>
+                  <summary>Actions</summary>
+                  <ul><li>Update</li><li>Reset View</li><li>Load Config</li><li>Update All K</li></ul>
+                </details>
+                <details class="feature-node" open>
+                  <summary>Strategy</summary>
+                  <ul><li>BOX / BOX_day</li><li>VA / MVA</li><li>BOX_reverse / SMA</li><li>Param Product</li><li>Entry Mode / Workers</li><li>Edit Params</li></ul>
+                </details>
+                <details class="feature-node">
+                  <summary>Data State</summary>
+                  <ul><li>plot_df</li><li>daily_plot_df</li><li>box_df</li><li>product label</li><li>date range</li></ul>
+                </details>
+                <details class="feature-node">
+                  <summary>Strategy State</summary>
+                  <ul><li>strategy_cache</li><li>strategy_results</li><li>loading set</li><li>config overrides</li><li>future / request ID</li></ul>
+                </details>
+                <details class="feature-node">
+                  <summary>Rendering State</summary>
+                  <ul><li>Figure / Canvas</li><li>Price axis</li><li>Daily axis</li><li>Volume axis</li><li>Toolbar</li></ul>
+                </details>
+                <details class="feature-node">
+                  <summary>Interaction State</summary>
+                  <ul><li>x_limits</li><li>view slider</li><li>hover annotation</li><li>hover state</li><li>price lines</li></ul>
+                </details>
+                <details class="feature-node">
+                  <summary>Output</summary>
+                  <ul><li>Candles / BOX / MA</li><li>Strategy trades</li><li>Weekly DK panel</li><li>Volume</li><li>Legends / status / trade table</li></ul>
+                </details>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="data-flow" class="panel">
+        <div class="panel-header">
+          <h2>Data And Background Flows</h2>
+          <p>一般 Update 同步讀取 CSV；策略與 Update All K 使用兩條獨立 executor。</p>
+        </div>
+        <div class="diagram-toolbar" data-controls="data-diagram">
+          <button class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icon-button zoom-reset" title="Reset zoom" aria-label="Reset zoom">↻</button>
+        </div>
+        <div class="diagram-viewport">
+          <div id="data-diagram" class="diagram-content">
+            <div class="flow-row">
+              <div class="flow-node ui"><strong>Update</strong><br>form values</div>
+              <div class="arrow">→</div>
+              <div class="flow-node ui"><strong>update_chart</strong><br>validate inputs</div>
+              <div class="arrow">→</div>
+              <div class="flow-node data"><strong>kline_viewer</strong><br>resolve / load / filter</div>
+              <div class="arrow">→</div>
+              <div class="flow-node data"><strong>plot_df</strong><br>prepared OHLCV</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>redraw</strong><br>canvas output</div>
+            </div>
+            <div class="branch-grid">
+              <div class="flow-node data"><strong>WK branch</strong><br>load DK companion</div>
+              <div class="flow-node data"><strong>BOX branch</strong><br>build_box_dataframe</div>
+              <div class="flow-node async"><strong>Strategy branch</strong><br>cache or executor</div>
+              <div class="flow-node async"><strong>Update All K</strong><br>queue and poll</div>
+            </div>
+            <div class="flow-row" style="margin-top: 30px;">
+              <div class="flow-node ui"><strong>Strategy toggle</strong><br>schedule load</div>
+              <div class="arrow">→</div>
+              <div class="flow-node async"><strong>strategy_executor</strong><br>single worker</div>
+              <div class="arrow">→</div>
+              <div class="flow-node data"><strong>strategy_overlay</strong><br>standard trades</div>
+              <div class="arrow">→</div>
+              <div class="flow-node async"><strong>after poll</strong><br>request ID guard</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>strategy_results</strong><br>redraw</div>
+            </div>
+            <div class="flow-row">
+              <div class="flow-node ui"><strong>Update All K</strong><br>button</div>
+              <div class="arrow">→</div>
+              <div class="flow-node async"><strong>kline_update_executor</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node data"><strong>update_all_symbols</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node async"><strong>progress queue</strong><br>after poll</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>Status + reload</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="section-title">Current Data Owners</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Module / state</th><th>Responsibility</th><th>Execution</th></tr></thead>
+            <tbody>
+              <tr><td>`kline_viewer`</td><td>Product validation, CSV path, OHLCV load/filter/prepare</td><td>Tk thread</td></tr>
+              <tr><td>`build_box_dataframe`</td><td>BOX data from resolved period CSV</td><td>Tk thread</td></tr>
+              <tr><td>`strategy_overlay` / `entry_modes`</td><td>Strategy trade overlays and entry-mode normalization</td><td>`strategy_executor`</td></tr>
+              <tr><td>`kline_data_updater`</td><td>Bulk product K-line updates</td><td>`kline_update_executor`</td></tr>
+              <tr><td>`KlineGui`</td><td>All DataFrames, cache, results, futures and status</td><td>Mixed ownership</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="render-flow" class="panel">
+        <div class="panel-header">
+          <h2>Render And Interaction Pipeline</h2>
+          <p>`redraw()` rebuilds artists; zoom and slider reuse the loaded data and only update limits.</p>
+        </div>
+        <div class="diagram-toolbar" data-controls="render-diagram">
+          <button class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icon-button zoom-reset" title="Reset zoom" aria-label="Reset zoom">↻</button>
+        </div>
+        <div class="diagram-viewport">
+          <div id="render-diagram" class="diagram-content">
+            <div class="flow-row">
+              <div class="flow-node data"><strong>DataFrames</strong><br>plot / daily / BOX</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>redraw</strong><br>clear axes</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>Overlays</strong><br>BOX / MA / trades</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>Panels</strong><br>price / DK / volume</div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>Limits</strong><br>x and visible y</div>
+              <div class="arrow">→</div>
+              <div class="flow-node ui"><strong>draw_idle</strong></div>
+            </div>
+            <div class="branch-grid">
+              <div class="flow-node ui"><strong>Scroll</strong><br>cursor zoom</div>
+              <div class="flow-node ui"><strong>Slider</strong><br>horizontal pan</div>
+              <div class="flow-node ui"><strong>Hover</strong><br>OHLCV and price lines</div>
+              <div class="flow-node ui"><strong>Reset</strong><br>full x range</div>
+            </div>
+            <div class="flow-row" style="margin-top: 30px;">
+              <div class="flow-node ui"><strong>Scroll / Slider</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>_set_x_limits</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>_autoscale_y</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node render"><strong>sync DK / slider</strong></div>
+              <div class="arrow">→</div>
+              <div class="flow-node ui"><strong>draw_idle</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verdict">
+          <strong>Performance note:</strong>
+          zoom/pan boundary is sound, but `_draw_candles_on_axis()` still creates a vline and Rectangle for every candle, and a redraw reconstructs all artists.
+        </div>
+      </section>
+
+      <section id="assessment" class="panel">
+        <div class="panel-header">
+          <h2>Chart Reasonableness Assessment</h2>
+          <p>目前不是演算法混亂，而是 feature ownership 和 UI-thread work 沒有被控制。</p>
+        </div>
+
+        <div class="assessment-grid">
+          <div class="assessment-band">
+            <h3>Good</h3>
+            <ul>
+              <li>CSV normalization resides in `kline_viewer`.</li>
+              <li>Strategy calculation resides in `strategy_overlay`.</li>
+              <li>Overlay cache prevents identical recomputation.</li>
+              <li>Request IDs reject stale strategy results.</li>
+              <li>Zoom and slider do not reload CSV.</li>
+            </ul>
+          </div>
+          <div class="assessment-band risk">
+            <h3>Needs Change</h3>
+            <ul>
+              <li>CSV and BOX preparation can block Tk.</li>
+              <li>State has no Chart-specific owner.</li>
+              <li>Rendering and interaction cannot be tested alone.</li>
+              <li>Per-candle artists limit intraday scale.</li>
+              <li>Unreachable legacy UI remains in the class.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Severity</th><th>Finding</th><th>Consequence</th></tr></thead>
+            <tbody>
+              <tr><td><span class="severity high">High</span></td><td>Synchronous CSV/filter/BOX work in `update_chart()`</td><td>Large files can freeze the main UI.</td></tr>
+              <tr><td><span class="severity high">High</span></td><td>View, state, service and task ownership in `KlineGui`</td><td>Feature cannot be isolated or reused.</td></tr>
+              <tr><td><span class="severity medium">Medium</span></td><td>One Matplotlib artist per candle</td><td>H1K and dense ranges become expensive.</td></tr>
+              <tr><td><span class="severity medium">Medium</span></td><td>Full artist rebuild in `redraw()`</td><td>Changing one overlay recreates unrelated layers.</td></tr>
+              <tr><td><span class="severity low">Low</span></td><td>Legacy builder after unconditional return</td><td>Code search shows duplicate controls and defaults.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="target" class="panel">
+        <div class="panel-header">
+          <h2>Recommended Chart Architecture</h2>
+          <p>保留目前 `kline_viewer`、`strategy_overlay` 和資料格式，只重新分配 ownership。</p>
+        </div>
+        <div class="diagram-toolbar" data-controls="target-diagram">
+          <button class="icon-button zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+          <span class="zoom-readout">100%</span>
+          <button class="icon-button zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          <button class="icon-button zoom-reset" title="Reset zoom" aria-label="Reset zoom">↻</button>
+        </div>
+        <div class="diagram-viewport">
+          <div id="target-diagram" class="diagram-content">
+            <div class="target-grid">
+              <div class="target-node">
+                <h3>ChartView</h3>
+                <ul><li>Controls</li><li>Status</li><li>Figure / Canvas</li><li>User event bindings</li></ul>
+              </div>
+              <div class="target-node">
+                <h3>ChartController</h3>
+                <ul><li>Validate commands</li><li>Coordinate services</li><li>Publish results</li><li>Preserve compatibility methods</li></ul>
+              </div>
+              <div class="target-node">
+                <h3>ChartState</h3>
+                <ul><li>Typed query state</li><li>DataFrames</li><li>Overlay results</li><li>View state</li></ul>
+              </div>
+              <div class="target-node service">
+                <h3>ChartDataService</h3>
+                <ul><li>Main CSV</li><li>WK daily companion</li><li>Date filtering</li><li>Bulk K update request</li></ul>
+              </div>
+              <div class="target-node service">
+                <h3>BoxOverlayService</h3>
+                <ul><li>Config resolution</li><li>BOX dataframe</li><li>Visible overlap</li></ul>
+              </div>
+              <div class="target-node service">
+                <h3>StrategyOverlayService</h3>
+                <ul><li>Cache key</li><li>Config overrides</li><li>Async results</li><li>Summary</li></ul>
+              </div>
+              <div class="target-node">
+                <h3>ChartRenderer</h3>
+                <ul><li>Collections</li><li>Axes lifecycle</li><li>Overlays and legends</li><li>Layer-specific updates</li></ul>
+              </div>
+              <div class="target-node">
+                <h3>InteractionController</h3>
+                <ul><li>Hover</li><li>Scroll zoom</li><li>Slider pan</li><li>Visible autoscale</li></ul>
+              </div>
+              <div class="target-node shared">
+                <h3>TaskManager</h3>
+                <ul><li>Submit / cancel</li><li>Request generation</li><li>Tk polling</li><li>Shutdown</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="roadmap" class="panel">
+        <div class="panel-header">
+          <h2>Chart Extraction Order</h2>
+          <p>每一步都保留現有 tab、command 名稱、策略結果與 CSV 格式。</p>
+        </div>
+        <div class="roadmap">
+          <article class="phase">
+            <h3>Remove unreachable legacy UI</h3>
+            <p>刪除 `_build_widgets()` early return 後的舊 Chart controls，先消除雙版本視覺。</p>
+            <div class="gate"><strong>Gate:</strong> active `_build_chart_tab()` build tests remain unchanged.</div>
+          </article>
+          <article class="phase">
+            <h3>Introduce ChartState</h3>
+            <p>將 query、DataFrame、overlay、view 和 async state 分組，但保留 `KlineGui` delegate。</p>
+            <div class="gate"><strong>Gate:</strong> no Chart state is read through unrelated feature variables.</div>
+          </article>
+          <article class="phase">
+            <h3>Extract renderer and interaction</h3>
+            <p>先搬 `redraw`、axes、hover、zoom、slider 與 autoscale，建立無完整 GUI 的測試。</p>
+            <div class="gate"><strong>Gate:</strong> screenshots and visible limits match current behavior.</div>
+          </article>
+          <article class="phase">
+            <h3>Batch candle rendering</h3>
+            <p>以 collection 取代逐根 vline/Rectangle，保留顏色、hover index 與圖層順序。</p>
+            <div class="gate"><strong>Gate:</strong> dense H1K redraw has fewer artists and equal OHLC display.</div>
+          </article>
+          <article class="phase">
+            <h3>Extract data services</h3>
+            <p>將 CSV、DK companion、BOX 準備移出 Tk thread，由 TaskManager 回傳 immutable result。</p>
+            <div class="gate"><strong>Gate:</strong> loading large CSV does not block UI event processing.</div>
+          </article>
+          <article class="phase">
+            <h3>Extract strategy orchestration</h3>
+            <p>移動 cache、config overrides、future 和 summary，最後讓 ChartController 成為唯一協調者。</p>
+            <div class="gate"><strong>Target:</strong> `KlineGui` only registers the Chart feature.</div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const panels = Array.from(document.querySelectorAll(".panel"));
+      const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
+      const zoomState = new Map();
+
+      function showPanel(panelId) {
+        panels.forEach((panel) => panel.classList.toggle("active", panel.id === panelId));
+        tabButtons.forEach((button) => {
+          button.setAttribute("aria-selected", String(button.dataset.panel === panelId));
+        });
+        history.replaceState(null, "", `#${panelId}`);
+      }
+
+      tabButtons.forEach((button) => {
+        button.addEventListener("click", () => showPanel(button.dataset.panel));
+      });
+
+      document.querySelectorAll(".diagram-toolbar").forEach((toolbar) => {
+        const targetId = toolbar.dataset.controls;
+        const target = document.getElementById(targetId);
+        const readout = toolbar.querySelector(".zoom-readout");
+        zoomState.set(targetId, 1);
+
+        function applyZoom(next) {
+          const value = Math.min(1.6, Math.max(0.55, next));
+          zoomState.set(targetId, value);
+          target.style.transform = `scale(${value})`;
+          readout.textContent = `${Math.round(value * 100)}%`;
+        }
+
+        toolbar.querySelector(".zoom-out")?.addEventListener("click", () => {
+          applyZoom(zoomState.get(targetId) - 0.1);
+        });
+        toolbar.querySelector(".zoom-in")?.addEventListener("click", () => {
+          applyZoom(zoomState.get(targetId) + 0.1);
+        });
+        toolbar.querySelector(".zoom-reset")?.addEventListener("click", () => applyZoom(1));
+        toolbar.querySelector(".expand-all")?.addEventListener("click", () => {
+          target.querySelectorAll("details").forEach((item) => {
+            item.open = true;
+          });
+        });
+        toolbar.querySelector(".collapse-all")?.addEventListener("click", () => {
+          target.querySelectorAll("details").forEach((item) => {
+            item.open = false;
+          });
+        });
+      });
+
+      const initial = location.hash.slice(1);
+      if (panels.some((panel) => panel.id === initial)) {
+        showPanel(initial);
+        requestAnimationFrame(() => window.scrollTo(0, 0));
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "enable_long": true,
+  "enable_short": true,
+
+  "weekly_ma_long": 5,
+  "weekly_ma_short": 5,
+  "lookahead_weeks": 1,
+
+  "entry_selector_long": "weekly_above",
+  "entry_selector_short": "weekly_above",
+
+  "entry_monthly_ma_days_long": 20,
+  "entry_monthly_ma_days_short": 20,
+  "entry_retest_tol_long": 0.0,
+  "entry_retest_tol_short": 0.0,
+  "entry_require_close_confirm_long": true,
+  "entry_require_close_confirm_short": true,
+
+  "tp_pct": 0.01,
+  "max_hold_days": 20,
+
+  "sl_mode": "weekly_va",
+  "sl_monthly_ma_days": 20,
+  "sl_monthly_ma_buffer": 0.0,
+  "sl_weekly_va_buffer": 0.0,
+
+  "allow_multiple_entries_same_day": false
+}

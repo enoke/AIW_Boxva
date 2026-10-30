@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>kline_gui.py 完整程式架構</title><style>
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#18212b;--muted:#66717d;--line:#d9e0e6;
+--accent:#006f66;--accent2:#bc4b32;--code:#eef3f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+font-family:"Segoe UI","Microsoft JhengHei",sans-serif;letter-spacing:0}
+a{color:var(--accent)}code{font-family:Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:3px}
+.top{position:sticky;top:0;z-index:5;background:#172229;color:#fff;padding:14px 22px;display:flex;
+align-items:center;justify-content:space-between;gap:16px}.top h1{font-size:20px;margin:0}.top nav{display:flex;gap:12px;flex-wrap:wrap}
+.top a{color:#dff5f1;text-decoration:none}.wrap{max-width:1500px;margin:auto;padding:20px}
+.metrics,.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.metric,.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.metric b{display:block;font-size:25px;color:var(--accent)}.muted{color:var(--muted)}
+.section{margin:22px 0}.section h2{font-size:20px;margin:0 0 10px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;align-items:stretch;overflow:auto}
+.node{background:#fff;border-left:4px solid var(--accent);padding:12px;border-radius:4px;min-width:150px}
+.arrow{display:none}.tag{display:inline-block;font-size:12px;background:#e2eeec;color:#24534e;padding:3px 7px;border-radius:3px;margin:2px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase}.callout{border-left:4px solid var(--accent2);background:#fff3ef;padding:12px}
+@media(max-width:720px){.top{position:static;align-items:flex-start;flex-direction:column}.wrap{padding:12px}.flow{grid-template-columns:1fr}.top h1{font-size:18px}}
+</style></head>
+<body><header class="top"><h1>kline_gui.py 完整程式架構</h1><nav>
+<a href="kline_gui_function_reference.html">函式瀏覽器</a>
+<a href="kline_gui_chart_architecture.html">Chart 架構</a>
+<a href="kline_gui_architecture.md">Markdown</a></nav></header>
+<main class="wrap">
+<section class="section"><h2>架構判讀</h2><div class="callout">
+功能分區清楚，但 UI、共享狀態、背景工作、繪圖與外部 API 全集中於 KlineGui，不適合繼續直接擴張。
+</div></section>
+<section class="metrics"><div class='metric'><b>1,274</b><span>全部 callable</span></div><div class='metric'><b>1,185</b><span>KlineGui 方法</span></div><div class='metric'><b>2,217</b><span>self.* 狀態</span></div><div class='metric'><b>85</b><span>Tk bind</span></div><div class='metric'><b>24</b><span>mpl_connect</span></div><div class='metric'><b>42</b><span>executor submit</span></div><div class='metric'><b>114</b><span>Tk after</span></div><div class='metric'><b>3</b><span>被覆蓋定義</span></div></section>
+<section class="section"><h2>主要執行鏈</h2><div class="flow">
+<div class="node"><b>使用者／事件</b><p>Tk command、bind、Matplotlib event</p></div>
+<div class="node"><b>KlineGui</b><p>controller、view 與 state owner</p></div>
+<div class="node"><b>同步／非同步</b><p>直接呼叫、after poll、executor、COM worker</p></div>
+<div class="node"><b>Domain／資料源</b><p>CSV、Yahoo、Futu、Capital、TWSE／TPEx</p></div>
+<div class="node"><b>輸出</b><p>Matplotlib、Treeview、status、設定與結果檔</p></div>
+</div></section>
+<section class="section"><h2>子系統</h2><div class="groups"><article class='card'><h3>App Shell</h3><b>32 callable</b><p>主視窗、Notebook、共用生命週期與關閉流程。</p><span class='tag'>生命週期 31</span><span class='tag'>視窗與 Notebook 1</span></article><article class='card'><h3>Chart</h3><b>83 callable</b><p>主 Chart TAB 的 CSV、BOX、策略 overlay、繪圖與互動。</p><span class='tag'>主 Chart 74</span><span class='tag'>策略參數編輯器 9</span></article><article class='card'><h3>融資</h3><b>58 callable</b><p>市場融資維持率、個股融資資料與圖表。</p><span class='tag'>融資資料與圖表 58</span></article><article class='card'><h3>Strategy Help</h3><b>16 callable</b><p>策略說明、參數摘要與說明畫面。</p><span class='tag'>策略說明 16</span></article><article class='card'><h3>當日交易</h3><b>141 callable</b><p>H1K 載入、事件分析、交易明細與相關設定。</p><span class='tag'>當日交易 141</span></article><article class='card'><h3>BOX</h3><b>125 callable</b><p>BOX 區間診斷、繪圖互動與箱體策略回測。</p><span class='tag'>BOX 區間測試 125</span></article><article class='card'><h3>OPT</h3><b>143 callable</b><p>最佳化工作、結果瀏覽與 OPT MAX。</p><span class='tag'>最佳化 143</span></article><article class='card'><h3>Recent Entries</h3><b>76 callable</b><p>近期進場掃描與結果呈現。</p><span class='tag'>近期進場 76</span></article><article class='card'><h3>Correlation</h3><b>17 callable</b><p>策略相關性、重疊交易與同商品分析。</p><span class='tag'>相關性與重疊 17</span></article><article class='card'><h3>Trades</h3><b>2 callable</b><p>交易彙整、篩選與匯出。</p><span class='tag'>交易彙整 2</span></article><article class='card'><h3>群益</h3><b>516 callable</b><p>SKCOM 登入、報價、下單、智慧單與相關圖表。</p><span class='tag'>群益共用 234</span><span class='tag'>智慧出場 73</span><span class='tag'>智慧進場 71</span><span class='tag'>虛擬單 44</span><span class='tag'>智慧單圖表 31</span><span class='tag'>Provider 與外部報價 25</span><span class='tag'>智慧報價清單 15</span><span class='tag'>登入與憑證 10</span><span class='tag'>報價診斷 9</span><span class='tag'>手動下單 4</span></article><article class='card'><h3>Portable</h3><b>19 callable</b><p>可攜式封裝、上傳與背景工作。</p><span class='tag'>Portable 19</span></article><article class='card'><h3>共用與 Provider</h3><b>46 callable</b><p>模組層 helper、報價 provider 與跨功能工具。</p><span class='tag'>模組 helper 46</span></article></div></section>
+<section class="section panel"><h2>如何閱讀</h2>
+<p>先從子系統理解責任，再到 <a href="kline_gui_function_reference.html">函式瀏覽器</a>
+搜尋函式、參數或 <code>self.*</code> 狀態。每個條目可追蹤 caller、callee、callback 與實際參數表示式。</p>
+</section>
+<section class="section panel"><h2>建議拆分</h2>
+<table><thead><tr><th>元件</th><th>責任</th></tr></thead><tbody>
+<tr><td>AppShell</td><td>Notebook、全域生命週期與服務註冊</td></tr>
+<tr><td>Feature View / Controller / State</td><td>每個 TAB 獨立畫面、行為與 typed state</td></tr>
+<tr><td>TaskManager / AfterScheduler</td><td>背景工作、request generation、poll、取消與關閉</td></tr>
+<tr><td>ChartRenderer / Interaction</td><td>批次 artist、座標軸、hover、zoom、slider 與 view state</td></tr>
+<tr><td>Data / Config Services</td><td>CSV、設定檔、domain module 與外部 API 邊界</td></tr>
+</tbody></table></section>
+</main></body></html>

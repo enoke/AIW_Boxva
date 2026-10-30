@@ -1,0 +1,102 @@
+{
+  "products": {
+    "DOW": {
+      "symbol": "YM=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "EN": {
+      "symbol": "GBPUSD=X",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-04-20",
+      "initial_state": "down"
+    },
+    "EU": {
+      "symbol": "EURUSD=X",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-02-16",
+      "initial_state": "down"
+    },
+    "Gold": {
+      "symbol": "GC=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-08-17",
+      "initial_state": "up"
+    },
+    "JP": {
+      "symbol": "USDJPY=X",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-03-23",
+      "initial_state": "down"
+    },
+    "NAS": {
+      "symbol": "NQ=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "^TWII": {
+      "symbol": "^TWII",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "BTC-USD": {
+      "symbol": "BTC-USD",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "ETH-USD": {
+      "symbol": "ETH-USD",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "NIP": {
+      "symbol": "NIY=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "Oil": {
+      "symbol": "CL=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-10-05",
+      "initial_state": "down"
+    },
+    "RUS": {
+      "symbol": "RTY=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "SP": {
+      "symbol": "ES=F",
+      "box_h": 3.0,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-12-21",
+      "initial_state": "up"
+    },
+    "USI": {
+      "symbol": "DX-Y.NYB",
+      "box_h": 4.5,
+      "box_size_mode": "percent",
+      "anchor_date": "2018-02-16",
+      "initial_state": "up"
+    }
+  }
+}

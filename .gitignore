@@ -1,0 +1,48 @@
+# Backtest results and reports
+/BOX_OPT/runs/
+/BOX_OPT/OPTMAX/
+/All_summary/
+/recent_entry_result/
+/strategy_v2_comparison/
+/MVA/*_BOX_PCT_*/
+
+# Market data and portable packages
+/data_S/
+/future_data/
+/Databento/
+/portable_dist/
+
+# Local broker data and settings
+/capital/
+/capital_trading/watch_config.json
+
+# Generated files and installation archives
+*.csv
+*.log
+*.xlsx
+!/Strategy_Sum.xlsx
+*.whl
+*.zip
+*.rar
+*.7z
+
+# Python caches, virtual environments, and build output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Credentials and certificates
+shiaoji.txt
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.pem
+*.key

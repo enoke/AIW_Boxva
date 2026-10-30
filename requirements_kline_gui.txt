@@ -1,0 +1,13 @@
+pandas
+numpy
+matplotlib
+mplfinance
+yfinance
+openpyxl
+python-dateutil
+shioaji
+comtypes
+pywin32
+futu-api
+databento
+dukascopy-python>=4.0.1,<5

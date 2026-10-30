@@ -1,0 +1,4 @@
+ES=F
+NQ=F
+YM=F
+NIY=F

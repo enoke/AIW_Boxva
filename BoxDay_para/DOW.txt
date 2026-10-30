@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "entry_mode": "dva_retest",
+  "retest_tolerance": 0.2,
+  "TP_method": "level",
+  "tp_next_box_requires_same_trend": false,
+  "tp_tolerance": 0.3,
+  "box_break_rule": "trend_direction_only",
+  "max_pending_days": 50,
+  "force_eod_exit": true,
+  "out_trades_path": "trades_out_box_day.csv",
+  "max_trades_per_box": 1,
+  "box_h": 8.5,
+  "box_size_mode": "percent"
+}

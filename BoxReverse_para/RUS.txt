@@ -1,0 +1,20 @@
+{
+  "retest_tolerance": 0.2,
+  "tp_tolerance": 0.0,
+  "tp_method": "level",
+  "box_break_rule": "trend_direction_only",
+  "allow_sameweek_va": true,
+  "reverse_max_pending_weeks": 10,
+  "reverse_invalidation_on_week_end_only": true,
+  "reverse_retest_max_gap_days": 10,
+  "reverse_stop_on": "weekly_close",
+  "stop_loss_mode": "recent_va",
+  "sl_tf": "week",
+  "force_eod_exit": true,
+  "out_trades_path": "trades_out_reverse.csv",
+  "max_trades_per_box": 1,
+  "breakout_strict": true,
+  "max_breakout_box_end_gap_weeks": 2,
+  "box_h": 4.5,
+  "box_size_mode": "percent"
+}

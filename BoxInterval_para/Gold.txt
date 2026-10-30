@@ -1,0 +1,19 @@
+{
+  "start_date": "2024-01-01",
+  "end_date": "2026-07-27",
+  "kline_period": "H1K",
+  "h1_source": "yahoo",
+  "session_timezone": "Asia/Taipei",
+  "box_session_start": "21:00",
+  "box_session_end": "03:00",
+  "backtest_session_start": "21:00",
+  "backtest_session_end": "03:00",
+  "box_chart_show_boxes": true,
+  "box_chart_show_backtest_levels": true,
+  "box_backtest_false_break_enabled": true,
+  "box_backtest_false_break_reverse_enabled": false,
+  "box_backtest_breakout_retest_enabled": false,
+  "box_backtest_outside_reentry_enabled": false,
+  "box_backtest_same_bar_exit_priority": "sl_first",
+  "box_backtest_tp_mode": "session_close"
+}

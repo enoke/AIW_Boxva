@@ -1,0 +1,8 @@
+# product,symbol,box_h,box_size_mode,anchor_date,initial_state
+# These products have matching BOX and BOX_reverse strategy parameter files
+# in BoxVA_para/ and BoxReverse_para/.
+JP,USDJPY=X,5,fixed,2018-03-23,down
+NAS,NQ=F,1000,fixed,2018-12-21,up
+Oil,CL=F,5,fixed,2018-10-05,down
+SP,ES=F,200,fixed,2018-12-21,up
+USI,DX-Y.NYB,3,fixed,2018-02-16,up
